@@ -1,0 +1,72 @@
+==============================================================================
+SCAM MESSAGE DETECTOR — PURE NUMPY/PANDAS TRAINING & EVALUATION REPORT
+==============================================================================
+Timestamp          : 2026-12-22 15:09:31
+Training Time (s)  : 5.41
+Modelling Stack    : NumPy 2.5.5, pandas 3.1.2 (NO scikit-learn / TensorFlow)
+
+1. DATASET & ENCODING AUDIT
+------------------------------------------------------------------------------
+File               : spam.csv (503,663 bytes)
+Encoding Tests     : utf-8=FAIL (invalid continuation byte at byte 606), utf-8-sig=FAIL (invalid continuation byte at byte 606), cp1252=OK, latin-1=OK
+Chosen Encoding    : latin-1
+Raw Shape          : 5,572 rows x 5 cols ['v1', 'v2', 'Unnamed: 2', 'Unnamed: 3', 'Unnamed: 4']
+Non-null per Col   : {'v1': 5572, 'v2': 5572, 'Unnamed: 2': 50, 'Unnamed: 3': 12, 'Unnamed: 4': 6}
+Overflow Merged    : 50 rows reconstructed from Unnamed: 2/3/4
+Text Fixes         : 258 rows mojibake 'å£' -> '£', 309 rows HTML entities unescaped
+Duplicates Removed : 415 total (403 exact raw + 12 whitespace/case)
+Label Conflicts    : 0
+Clean Dataset      : 5,157 unique messages (ham=4,515, spam=642, spam rate=12.45%)
+Avg Length (chars) : ham=70.5, spam=137.5
+Avg Length (words) : ham=14.2, spam=23.7
+
+2. STRATIFIED SPLIT & TF-IDF VECTORIZER (FIT ON TRAIN ONLY)
+------------------------------------------------------------------------------
+Train Split        : 3,609 rows (ham=3,160, spam=449, 12.44% spam)
+Validation Split   : 773 rows (ham=677, spam=96, 12.42% spam)
+Test Split         : 775 rows (ham=678, spam=97, 12.52% spam)
+Vocabulary Size    : 4,000 terms (ngram_range=(1, 2), min_df=2, sublinear_tf=True)
+Leakage Check      : Vocab & IDF fit strictly on Train. Hyperparameters & threshold tuned on Validation only.
+
+3. NEURAL NETWORK ARCHITECTURE & TRAINING
+------------------------------------------------------------------------------
+Architecture       : Input(4000) -> Dense(128, ReLU, Dropout 0.35) -> Dense(64, ReLU, Dropout 0.25) -> Dense(1, Sigmoid)
+Parameters         : 520,449
+Optimizer          : Adam (lr=0.0007, L2=0.0004, batch_size=64)
+Best Epoch         : 5 / 12 (early stopping patience=7)
+Selected Threshold : 0.36 (tuned on Validation F1 = 0.9519)
+
+4. HELD-OUT TEST SET COMPARISON
+------------------------------------------------------------------------------
+Model                            Thresh     Acc    Prec  Recall      F1  ROC-AUC   PR-AUC      TP/FP/FN/TN
+----------------------------------------------------------------------------------------------------------
+Majority Baseline (always ham)     0.50  0.8748  0.0000  0.0000  0.0000   0.5000   0.1252       0/0/97/678
+Multinomial NB (alpha=1.0)         0.50  0.9819  0.9462  0.9072  0.9263   0.9537   0.9318       88/5/9/673
+2-Layer NN (threshold=0.50)        0.50  0.9871  0.9888  0.9072  0.9462   0.9839   0.9622       88/1/9/677
+2-Layer NN (val-tuned t=0.36)      0.36  0.9845  0.9670  0.9072  0.9362   0.9839   0.9622       88/3/9/675
+
+5. TOP SPAM-ASSOCIATED TF-IDF TERMS (TRAIN SET LOG-ODDS)
+------------------------------------------------------------------------------
+call [PHONE] (5.76), [PHONE] (5.33), claim (5.03), prize (4.56), tone (4.37), guaranteed (4.21), [PHONE] now (4.18), [MONEY] (4.15), [SHORTCODE] (4.14), your mobile (4.14), [MONEY] prize (4.10), pobox (4.06), only [MONEY] (4.02), won [MONEY] (4.02), cs (4.02), [MONEY] cash (3.98), [SHORTCODE] now (3.98), [MONEY] per (3.94)
+
+6. TOP HAM-ASSOCIATED TF-IDF TERMS (TRAIN SET LOG-ODDS)
+------------------------------------------------------------------------------
+lor (-3.86), come (-3.52), happy (-3.49), much (-3.46), wat (-3.39), later (-3.38), way (-3.36), ask (-3.23), say (-3.22), home (-3.19), cos (-3.18), how (-3.13), morning (-3.09), anything (-3.09), sure (-3.05), lol (-3.03), thing (-3.03), something (-3.01)
+
+7. TEST SET ERROR ANALYSIS (2-LAYER NN, VAL-TUNED THRESHOLD)
+------------------------------------------------------------------------------
+False Positives (3 shown):
+  [p=0.785] It's Ì© only $140 ard...Ìä rest all ard $180 at least...Which is Ì© price 4 Ì© 2 bedrm ($900)
+  [p=0.463] Hey pple...$700 or $900 for 5 nights...Excellent location wif breakfast hamper!!!
+  [p=0.399] K..u also dont msg or reply to his msg..
+False Negatives (9 shown):
+  [p=0.002] How come it takes so little time for a child who is afraid of the dark to become a teenager who wants to stay out all night?
+  [p=0.003] LIFE has never been this much fun and great until you came in. You made it truly special for me. I won't forget you! enjoy @ one gbp/sms
+  [p=0.007] dating:i have had two of these. Only started after i sent a text to talk sport radio last week. Any connection do you think or coincidence?
+  [p=0.009] Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. How about we go slo n hard! Txt XXX SLO(4msgs)
+  [p=0.019] Hi this is Amy, we will be sending you a free phone number in a couple of days, which will give you an access to all the adult parties...
+  [p=0.034] In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+  [p=0.179] Xmas & New Years Eve tickets are now on sale from the club, during the day from 10am till 8pm, and on Thurs, Fri & Sat night this week. They're selling fast!
+  [p=0.303] Are you unique enough? Find out from 30th August. www.areyouunique.co.uk
+  [p=0.346] Your next amazing xxx PICSFREE1 video will be sent to you enjoy! If one vid is not enough for 2day text back the keyword PICSFREE1 to get the next video.
+==============================================================================

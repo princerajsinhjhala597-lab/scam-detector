@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# Secrets & Environment
+.env
+.env.*
+*.key
+*.pem
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# Logs & temp files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
